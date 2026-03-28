@@ -3,11 +3,13 @@ import { motion, AnimatePresence, type Variants } from 'framer-motion';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useWizardStore, type PositionType, type GoalType } from '../store/wizardStore';
 import { supabase } from '../lib/supabase';
-import confetti from 'canvas-confetti';
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, GraduationCap, School, Briefcase, BookOpen, Code2, TrendingUp, Sparkles, Calendar, Award, XCircle, ChevronRight, Loader2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, GraduationCap, School, Briefcase, BookOpen, Code2, TrendingUp, Sparkles, Calendar, Award, XCircle, ChevronRight } from 'lucide-react';
+import { ScheduleLoader } from '../components/ScheduleLoader';
+import { useToastStore } from '../store/toastStore';
+import { useAuthStore } from '../store/authStore';
 
-const TOTAL_STEPS = 4;
-const STEP_LABELS = ['Current Position', 'Learning Goal', 'Time Commitment', 'Review & Generate'];
+const TOTAL_STEPS = 5;
+const STEP_LABELS = ['Current Position', 'Learning Goal', 'Time Commitment', 'Testing Format', 'Review & Generate'];
 
 // Framer Motion Variants
 const containerVariants: Variants = {
@@ -264,6 +266,54 @@ const Step2Goal = () => {
 };
 
 // --- Step 3 Component ---
+
+const getRealisticFallbacks = (position: string | null, goalType: string | null, goalSlug: string | null) => {
+  const name = goalSlug ? goalSlug.replace(/-/g, ' ') : 'your goal';
+
+  // Base weeks/hours by goal type
+  const goalDefaults: Record<string, { weeks: [number, number, number]; hours: [number, number, number] }> = {
+    language:  { weeks: [16, 10, 6],  hours: [1, 2, 4] },
+    course:    { weeks: [12, 8,  4],  hours: [2, 3, 5] },
+    role:      { weeks: [24, 16, 8],  hours: [2, 3, 5] },
+  };
+  const defaults = goalDefaults[goalType ?? ''] ?? goalDefaults.course;
+
+  // Day cadence by position
+  const daysByPosition: Record<string, [number, number, number]> = {
+    school:   [3, 4, 5],
+    college:  [4, 5, 6],
+    graduate: [4, 5, 6],
+    working:  [3, 4, 5],
+  };
+  const days = daysByPosition[position ?? ''] ?? [4, 5, 6];
+
+  const positionLabel = position === 'working' ? 'professional' : position === 'graduate' ? 'grad' : 'learner';
+
+  return {
+    comfortable: {
+      label: "Comfortable Pace",
+      weeks: defaults.weeks[0],
+      hours_per_day: defaults.hours[0],
+      days_per_week: days[0],
+      description: `A relaxed schedule ideal for a busy ${positionLabel} picking up ${name} steadily.`,
+    },
+    balanced: {
+      label: "Balanced",
+      weeks: defaults.weeks[1],
+      hours_per_day: defaults.hours[1],
+      days_per_week: days[1],
+      description: `Consistent daily sessions to build solid ${name} skills without burnout.`,
+    },
+    intensive: {
+      label: "Intensive",
+      weeks: defaults.weeks[2],
+      hours_per_day: defaults.hours[2],
+      days_per_week: days[2],
+      description: `Fast-track ${name} — best if you can fully commit for a short sprint.`,
+    },
+  };
+};
+
 const Step3Time = () => {
   const { hoursPerDay, daysPerWeek, totalWeeks, updateTime, position, goalType, goalSlug } = useWizardStore();
   const [aiSuggestions, setAiSuggestions] = useState<any>(null);
@@ -279,16 +329,10 @@ const Step3Time = () => {
         if (data && !error) {
            setAiSuggestions(data);
         } else {
-           console.warn("AI Function unreachable, using realistic fallbacks.");
-           // Fallback matching the expected schema
-           setAiSuggestions({
-             beginner: { label: "Comfortable Pace", weeks: 12, hours_per_day: 2, days_per_week: 4, description: "Manageable pace for a student." },
-             intermediate: { label: "Balanced", weeks: 8, hours_per_day: 3, days_per_week: 5, description: "Consistent study hours." },
-             crash: { label: "Intensive", weeks: 4, hours_per_day: 5, days_per_week: 6, description: "Fastest path to completion." }
-           });
+           setAiSuggestions(getRealisticFallbacks(position ?? null, goalType ?? null, goalSlug ?? null));
         }
       } catch (e) {
-        console.error("AI Error:", e);
+        setAiSuggestions(getRealisticFallbacks(position ?? null, goalType ?? null, goalSlug ?? null));
       } finally {
         setLoading(false);
       }
@@ -444,10 +488,10 @@ const Step4Testing = () => {
 };
 
 // --- Summary & Submission ---
-const StepSummary = ({ isSubmitting, setSubmitting }: { isSubmitting: boolean, setSubmitting: (val: boolean) => void }) => {
+const StepSummary = ({ setSubmitting, setWizardData }: { setSubmitting: (val: boolean) => void, setWizardData: (data: any) => void }) => {
   const state = useWizardStore();
-  const navigate = useNavigate();
-  const [loadingMsg, setLoadingMsg] = useState("Analyzing your goals...");
+  const { addToast } = useToastStore();
+  const { user, setAuthModalOpen } = useAuthStore();
 
   const getPosFormat = () => {
     switch (state.position) {
@@ -459,74 +503,34 @@ const StepSummary = ({ isSubmitting, setSubmitting }: { isSubmitting: boolean, s
     }
   };
 
-  const generateSubmit = async () => {
-    setSubmitting(true);
-    
-    setTimeout(() => setLoadingMsg("Building your schedule... (this can take up to 60s)"), 2000);
-    setTimeout(() => setLoadingMsg("Consulting AI curriculum experts..."), 8000);
-    setTimeout(() => setLoadingMsg("Optimizing study load..."), 15000);
-    setTimeout(() => setLoadingMsg("Almost there, final touches..."), 25000);
-    setTimeout(() => setLoadingMsg("This is taking longer than usual, please stay with us..."), 35000);
-    setTimeout(() => setLoadingMsg("Wrapping up generation..."), 45000);
-
-    try {
-      // Build payload for Edge Function
-      const payload = {
-        currentStatus: state.position,
-        educationLevel: getPosFormat(),
-        goalType: state.goalType,
-        courseName: state.goalSlug,
-        hoursPerDay: state.hoursPerDay,
-        daysPerWeek: state.daysPerWeek,
-        totalWeeks: state.totalWeeks,
-        testFrequency: state.testFrequency,
-        difficultyLevel: "beginner"
-      };
-
-      // Create an AbortController for a 60s timeout
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 90000); // 90s grace period for large JSON
-
-      try {
-        const { data, error } = await supabase.functions.invoke("generate-schedule", { 
-          body: payload,
-          headers: { "x-timeout": "90000" } // Hint for server
-        });
-        
-        clearTimeout(timeoutId);
-        if (error) throw error;
-      } catch (err: any) {
-        if (err.name === 'AbortError') {
-          throw new Error("Generation timed out. The schedule might still be generating in the background. Please wait 1 minute and check your Dashboard.");
-        }
-        throw err;
-      }
-      
-      // We would normally save `data` to 'learning_plans' and 'daily_schedules' tables here via standard DML ops or within the Edge Function.
-      
-      // Trigger confetti and completion
-      confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 }, colors: ['#6C5CE7', '#00B894', '#FDCB6E'] });
-      
-      setTimeout(() => {
-        state.resetWizard();
-        navigate('/dashboard');
-      }, 1500);
-
-    } catch (e) {
-      console.error(e);
-      setSubmitting(false);
-      alert("Failed to create schedule. Make sure the Edge Function is deployed.");
+  const handleStartGeneration = () => {
+    if (!state.goalSlug || !state.hoursPerDay) {
+      addToast('Please complete all steps before generating.', 'error');
+      return;
     }
-  };
 
-  if (isSubmitting) {
-    return (
-      <div className="flex flex-col items-center justify-center py-20">
-         <Loader2 className="w-16 h-16 text-primary animate-spin mb-8" />
-         <h2 className="text-2xl font-bold text-dark dark:text-white animate-pulse">{loadingMsg}</h2>
-      </div>
-    );
-  }
+    if (!user) {
+      addToast('Please sign in to save and generate your learning path.', 'info');
+      setAuthModalOpen(true);
+      return;
+    }
+
+    const payload = {
+      userId: user.id,
+      currentStatus: state.position,
+      educationLevel: getPosFormat(),
+      goalType: state.goalType,
+      courseName: state.goalSlug?.replace(/-/g, ' '),
+      hoursPerDay: state.hoursPerDay,
+      daysPerWeek: state.daysPerWeek,
+      totalWeeks: state.totalWeeks,
+      testFrequency: state.testFrequency,
+      difficultyLevel: "beginner"
+    };
+    
+    setWizardData(payload);
+    setSubmitting(true);
+  };
 
   return (
     <div className="max-w-2xl mx-auto">
@@ -544,7 +548,7 @@ const StepSummary = ({ isSubmitting, setSubmitting }: { isSubmitting: boolean, s
             <div className="flex justify-between items-center pb-4 border-b border-gray-100 dark:border-gray-800">
                <div>
                  <div className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-1">Learning Goal</div>
-                 <div className="font-bold text-dark dark:text-white text-lg capitalize">{state.goalSlug?.replace('-', ' ')} ({state.goalType})</div>
+                 <div className="font-bold text-dark dark:text-white text-lg capitalize">{state.goalSlug?.replace(/-/g, ' ')} ({state.goalType})</div>
                </div>
                <button onClick={() => state.setStep(2)} className="text-primary text-sm font-bold hover:underline">Edit</button>
             </div>
@@ -568,7 +572,7 @@ const StepSummary = ({ isSubmitting, setSubmitting }: { isSubmitting: boolean, s
       </div>
 
       <button 
-        onClick={generateSubmit}
+        onClick={handleStartGeneration}
         className="w-full relative group bg-primary hover:bg-primary/90 text-white p-6 rounded-2xl font-bold text-lg shadow-xl shadow-primary/25 transition-all overflow-hidden flex items-center justify-center gap-3"
       >
         <Sparkles className="animate-pulse" /> Generate My Learning Path
@@ -580,10 +584,13 @@ const StepSummary = ({ isSubmitting, setSubmitting }: { isSubmitting: boolean, s
 
 // --- Wizard Container ---
 export default function Wizard() {
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { currentStep, setStep, updateGoal, position, grade, collegeName, goalType, goalSlug, testFrequency } = useWizardStore();
   const [[page, direction], setPage] = useState([currentStep, 0]);
-  const [isSubmitting, setSubmitting] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [wizardData, setWizardData] = useState<any>(null);
+  const { addToast } = useToastStore();
 
   useEffect(() => {
     const course = searchParams.get('course');
@@ -599,6 +606,21 @@ export default function Wizard() {
   const handleNavigation = (newStep: number, dir: number) => {
     setPage([newStep, dir]);
     setStep(newStep);
+  };
+
+  const handleGenerationComplete = (planId: string) => {
+    setIsGenerating(false);
+    useWizardStore.getState().resetWizard();
+    navigate('/dashboard?plan=' + planId);
+  };
+
+  const handleGenerationError = (error: string) => {
+    setIsGenerating(false);
+    addToast(error, 'error');
+  };
+
+  const handleRetry = () => {
+    setIsGenerating(true);
   };
 
   const onNext = () => {
@@ -625,7 +647,7 @@ export default function Wizard() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-[#0a0f1c] flex flex-col items-center pt-24 pb-32 px-4 md:px-0 transition-colors duration-300" style={{ overflowX: 'hidden' }}>
        
-       {!isSubmitting && (
+       {!isGenerating && (
          <div className="w-full max-w-4xl mb-12 relative z-20">
            <div className="flex justify-between relative z-10">
              {Array.from({ length: TOTAL_STEPS }).map((_, i) => {
@@ -679,16 +701,15 @@ export default function Wizard() {
               {currentStep === 1 && <Step1Position />}
               {currentStep === 2 && <Step2Goal />}
               {currentStep === 3 && <Step3Time />}
-              {currentStep === 4 && (
-                testFrequency && isSubmitting 
-                  ? <StepSummary isSubmitting={isSubmitting} setSubmitting={setSubmitting} /> 
-                  : <Step4Testing />
+              {currentStep === 4 && <Step4Testing />}
+              {currentStep === 5 && (
+                <StepSummary setSubmitting={setIsGenerating} setWizardData={setWizardData} /> 
               )}
             </motion.div>
           </AnimatePresence>
        </div>
 
-       {!isSubmitting && (
+       {!isGenerating && (
          <div className="fixed bottom-0 left-0 right-0 bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl border-t border-gray-200 dark:border-gray-800 py-4 px-6 z-30">
            <div className="max-w-4xl mx-auto flex items-center justify-between">
              <button 
@@ -703,7 +724,7 @@ export default function Wizard() {
              
              {currentStep === TOTAL_STEPS && testFrequency ? (
                 <button 
-                  onClick={() => setSubmitting(true)}
+                  onClick={() => setIsGenerating(true)}
                   className="flex items-center px-8 py-3 rounded-xl font-bold text-white shadow-lg bg-primary hover:bg-primary/90 shadow-primary/25 transition-all active:scale-95"
                 >
                   Review & Generate <ArrowRight size={18} className="ml-2" />
@@ -721,6 +742,14 @@ export default function Wizard() {
              )}
            </div>
          </div>
+       )}
+       {isGenerating && wizardData && (
+         <ScheduleLoader 
+           wizardData={wizardData}
+           onComplete={handleGenerationComplete}
+           onError={handleGenerationError}
+           onRetry={handleRetry}
+         />
        )}
     </div>
   );

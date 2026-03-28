@@ -165,11 +165,14 @@ const Analytics: React.FC = () => {
       setLoading(true);
       
       try {
-        // 1. Fetch study stats and topics
+        // 1. Fetch study stats and topics (Filter via learning_plans join)
         const { data: schedules, error: schedError } = await supabase
           .from('daily_schedules')
-          .select('*')
-          .eq('user_id', user.id);
+          .select(`
+            *,
+            learning_plans!inner(user_id)
+          `)
+          .eq('learning_plans.user_id', user.id);
         
         if (schedError) throw schedError;
 
@@ -279,7 +282,7 @@ const Analytics: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50/50 dark:bg-[#0a0f1c] pt-24 pb-32 px-4 md:px-0">
       <Helmet>
-        <title>Account Analytics | Career Compass</title>
+        <title>Account Analytics | Career Blueprint</title>
         <meta name="description" content="Track your learning progress, quiz scores, and study habits with detailed analytics." />
       </Helmet>
       <div className="max-w-6xl mx-auto space-y-8">

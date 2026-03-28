@@ -205,15 +205,10 @@ export default function ChatInterface({ planId, courseName, currentTopic, dayNum
        
        {/* Header */}
        <div className="bg-white dark:bg-[#0a0f1c] p-4 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3 w-full shrink pr-2 min-w-0">
-             <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center shrink-0">
-                <Sparkles size={18} className="text-white" />
-             </div>
-             <div className="min-w-0">
+             <div className="min-w-0 font-sans">
                 <h3 className="font-bold text-dark dark:text-white truncate">Tutor: {currentTopic}</h3>
                 <p className="text-xs text-gray-500 font-medium truncate">Day {dayNumber} • {courseName}</p>
              </div>
-          </div>
           {onClose && (
              <button onClick={onClose} className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 transition-colors shrink-0">
                 <Minimize2 size={18} />
@@ -338,7 +333,7 @@ export default function ChatInterface({ planId, courseName, currentTopic, dayNum
                onChange={e => setInput(e.target.value)}
                onKeyDown={handleKeyDown}
                placeholder={`Ask about ${currentTopic}...`}
-               className="w-full bg-transparent border-none focus:ring-0 resize-none max-h-32 min-h-[44px] py-3 text-[15px] dark:text-white placeholder-gray-400"
+               className="w-full bg-transparent border-none focus:ring-0 resize-none max-h-32 min-h-[44px] py-3 text-[15px] dark:text-white placeholder-gray-400 font-sans"
                rows={input.split('\n').length > 1 ? Math.min(input.split('\n').length, 4) : 1}
              />
              <button 

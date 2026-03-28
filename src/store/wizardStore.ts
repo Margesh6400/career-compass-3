@@ -80,7 +80,7 @@ export const useWizardStore = create<WizardState>()(
       }),
     }),
     {
-      name: 'career-compass-wizard',
+      name: 'career-blueprint-wizard',
     }
   )
 );

@@ -2,9 +2,48 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Smooth scrolling globally */
+html { scroll-behavior: smooth; }
+
+/* Selection color */
+::selection { background: var(--selection-bg); color: inherit; }
+
+/* Custom scrollbar (thin, subtle) */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(108, 92, 231, 0.2); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(108, 92, 231, 0.4); }
+
+/* Focus visible ring for accessibility */
+*:focus-visible {
+  outline: 2px solid var(--brand-500);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+:root {
+  --surface-primary: rgba(255, 255, 255, 0.7);
+  --surface-secondary: rgba(255, 255, 255, 0.4);
+  --brand-300: #8D7EFC;
+  --brand-500: #6C5CE7;
+  --brand-600: #5A48D5;
+  --selection-bg: rgba(108, 92, 231, 0.2);
+}
+
+.dark {
+  --surface-primary: rgba(20, 20, 28, 0.85);
+  --surface-secondary: rgba(20, 20, 28, 0.5);
+  --brand-300: #B3A9FD;
+  --brand-500: #8B7CF7;
+  --brand-600: #7C6CF7;
+  --selection-bg: rgba(139, 124, 247, 0.2);
+}
+
 @layer base {
   body {
     @apply transition-colors duration-300 bg-white text-dark dark:bg-gray-950 dark:text-gray-100;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 }
 
@@ -16,6 +55,26 @@
     background-size: 40px 40px;
   }
 }
+
+/* Code & Typography Refinement */
+code {
+  @apply font-mono text-sm bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 rounded;
+  color: var(--brand-600);
+}
+
+.dark code {
+  color: var(--brand-300);
+}
+
+pre code {
+  @apply block p-4 bg-gray-900 text-gray-100 overflow-x-auto rounded-xl border border-gray-800 my-4;
+  background-color: #0d1117;
+}
+
+.prose p { @apply mb-4 leading-relaxed; }
+.prose h1, .prose h2, .prose h3 { @apply font-sans font-bold text-dark dark:text-white mt-6 mb-3; }
+.prose ul, .prose ol { @apply my-4 pl-6; }
+.prose li { @apply mb-2; }
 
 .animated-orb {
   position: absolute;

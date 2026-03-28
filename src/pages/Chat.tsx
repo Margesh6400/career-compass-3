@@ -124,7 +124,7 @@ const Chat: React.FC = () => {
   return (
     <div className="max-w-5xl mx-auto pt-10 pb-20 px-4 h-[calc(100vh-80px)] overflow-hidden flex flex-col">
       <Helmet>
-        <title>AI Career Tutor | Career Compass</title>
+        <title>AI Career Tutor | Career Blueprint</title>
         <meta name="description" content="Chat with our context-aware AI tutor to accelerate your learning journey." />
       </Helmet>
 

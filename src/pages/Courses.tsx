@@ -286,7 +286,7 @@ const CoursesPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto">
       <Helmet>
-        <title>Professional Courses | Career Compass</title>
+        <title>Professional Courses | Career Blueprint</title>
         <meta name="description" content="Browse our curated selection of AI-powered learning paths for high-demand careers." />
       </Helmet>
        <div className="flex flex-col mb-10">

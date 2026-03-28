@@ -88,6 +88,7 @@ function useDebounce<T>(value: T, delay: number): T {
 
 const RoleCard = ({ role }: { role: Role }) => {
   const getDemandColor = (demand: string) => {
+    if (!demand) return 'bg-gray-400 text-gray-700';
     switch(demand.toLowerCase()) {
       case 'high': return 'bg-green-500 text-green-700 dark:text-green-400';
       case 'medium': return 'bg-yellow-400 text-yellow-700 dark:text-yellow-400';
@@ -97,6 +98,7 @@ const RoleCard = ({ role }: { role: Role }) => {
   };
 
   const getTypeBadge = (type: string) => {
+    if (!type) return 'bg-gray-100 text-gray-700';
     switch(type.toLowerCase()) {
       case 'internship': return 'bg-purple-100 text-purple-700 dark:bg-purple-500/20 dark:text-purple-400';
       case 'junior': return 'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-400';
@@ -122,12 +124,12 @@ const RoleCard = ({ role }: { role: Role }) => {
             </span>
             
             <div className={`flex items-center text-xs font-bold px-2 py-1 rounded border ${
-               role.demand.toLowerCase() === 'high' ? 'border-green-200 bg-green-50 dark:bg-green-500/10 dark:border-green-500/20 ' + getDemandColor(role.demand).split(' ')[1] : 
-               role.demand.toLowerCase() === 'medium' ? 'border-yellow-200 bg-yellow-50 dark:bg-yellow-500/10 dark:border-yellow-500/20 ' + getDemandColor(role.demand).split(' ')[1] : 
+               role.demand?.toLowerCase() === 'high' ? 'border-green-200 bg-green-50 dark:bg-green-500/10 dark:border-green-500/20 ' + getDemandColor(role.demand).split(' ')[1] : 
+               role.demand?.toLowerCase() === 'medium' ? 'border-yellow-200 bg-yellow-50 dark:bg-yellow-500/10 dark:border-yellow-500/20 ' + getDemandColor(role.demand).split(' ')[1] : 
                'border-red-200 bg-red-50 dark:bg-red-500/10 dark:border-red-500/20 ' + getDemandColor(role.demand).split(' ')[1]
             }`}>
               <TrendingUp size={14} className="mr-1.5" />
-              {role.demand} Demand
+              {role.demand || 'Common'} Demand
             </div>
           </div>
 
@@ -214,11 +216,11 @@ const RolesPage: React.FC = () => {
     let result = [...roles];
 
     if (activeType !== 'All') {
-      result = result.filter(r => r.type.toLowerCase() === activeType.toLowerCase());
+      result = result.filter(r => r.type?.toLowerCase() === activeType.toLowerCase());
     }
 
     if (activeDemand !== 'All') {
-      result = result.filter(r => r.demand.toLowerCase() === activeDemand.toLowerCase());
+      result = result.filter(r => r.demand?.toLowerCase() === activeDemand.toLowerCase());
     }
 
     if (debouncedSearch) {
@@ -241,7 +243,7 @@ const RolesPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto">
       <Helmet>
-        <title>Career Roles & Roadmaps | Career Compass</title>
+        <title>Career Roles & Roadmaps | Career Blueprint</title>
         <meta name="description" content="Explore high-demand tech roles and follow step-by-step career roadmaps." />
       </Helmet>
        <div className="flex flex-col mb-10">

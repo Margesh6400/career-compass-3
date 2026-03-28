@@ -44,7 +44,7 @@ function App() {
   return (
     <BrowserRouter>
       <Helmet>
-        <title>Career Compass - AI-Powered Learning Paths</title>
+        <title>Career Blueprint - AI-Powered Learning Paths</title>
         <meta name="description" content="Generate personalized, day-by-day learning schedules with AI." />
       </Helmet>
       

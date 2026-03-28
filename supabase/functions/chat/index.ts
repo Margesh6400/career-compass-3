@@ -5,6 +5,7 @@ const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY");
+const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -33,22 +34,53 @@ serve(async (req) => {
     if (!message || !planId) {
        return new Response(JSON.stringify({ error: "Missing 'message' or 'planId'" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
-    if (!GEMINI_API_KEY || !SUPABASE_URL || !SUPABASE_ANON_KEY) {
+    if (!GEMINI_API_KEY || !SUPABASE_URL || !SUPABASE_ANON_KEY || !SUPABASE_SERVICE_ROLE_KEY) {
        throw new Error("Missing server environment variables");
     }
 
-    // 2. Setup DB client and Auth validation
-    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-        global: { headers: { Authorization: req.headers.get("Authorization")! } }
-    });
-
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-    if (authError || !user) {
-        throw new Error("Unauthorized: Invalid or missing token");
+    // Standard Auth setup (matched with generate-skeleton)
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) {
+      return new Response(JSON.stringify({ error: "Missing authorization header" }), { status: 401, headers: corsHeaders });
     }
 
+    const userClient = createClient(SUPABASE_URL!, SUPABASE_ANON_KEY!, {
+      global: { headers: { Authorization: authHeader } }
+    });
+    
+    const adminClient = createClient(SUPABASE_URL!, SUPABASE_SERVICE_ROLE_KEY!);
+
+    const token = authHeader.replace("Bearer ", "");
+    let userId: string | null = null;
+    
+    try {
+      const { data: { user }, error: authError } = await userClient.auth.getUser();
+      if (user) userId = user.id;
+      if (authError) console.warn("[Auth] userClient.getUser failed:", authError.message);
+    } catch (e: any) {
+      console.warn("[Auth] userClient.getUser threw:", e.message);
+    }
+
+    // Fallback to adminClient verification if needed
+    if (!userId) {
+      try {
+        const { data, error: adminAuthError } = await adminClient.auth.getUser(token);
+        if (data?.user) userId = data.user.id;
+        if (adminAuthError) console.warn("[Auth] adminClient.getUser failed:", adminAuthError.message);
+      } catch (e: any) {
+        console.warn("[Auth] adminClient.getUser threw:", e.message);
+      }
+    }
+
+    if (!userId) {
+      return new Response(JSON.stringify({ error: "Unauthorized: User verification failed" }), { status: 401, headers: corsHeaders });
+    }
+    
+    // Create a mock user object to satisfy the rest of the file that expects `user.id`
+    const user = { id: userId };
+
     // 3. Format System Prompt
-    const systemPrompt = `You are a friendly, expert coding tutor inside the Career Compass learning app.
+    const systemPrompt = `You are a friendly, expert coding tutor inside the Career Blueprint learning app.
 CONTEXT:
 - Student is learning: ${courseName || "A subject"}
 - Today's topic: ${currentTopic || "General Topic"} (Day ${dayNumber || 1})
@@ -137,7 +169,13 @@ RULES:
 
     // Note: ensure 'chat_messages' table exists or errors gracefully.
     try {
-        await supabase.from('chat_messages').insert(messagesToInsert);
+        const { error: insertError } = await adminClient
+        .from('chat_messages')
+        .insert(messagesToInsert);
+
+        if (insertError) {
+            console.error("Error inserting chat messages:", insertError);
+        }
     } catch (insertErr) {
         console.warn("Failed saving chat_messages to DB (is the table setup?). Error:", insertErr);
     }

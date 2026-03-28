@@ -190,7 +190,7 @@ const LanguagesPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto">
       <Helmet>
-        <title>Programming Languages | Career Compass</title>
+        <title>Programming Languages | Career Blueprint</title>
         <meta name="description" content="Discover and learn the most popular programming languages for your career." />
       </Helmet>
        <div className="flex flex-col mb-10">

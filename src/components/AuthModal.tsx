@@ -84,8 +84,8 @@ const AuthModal: React.FC = () => {
            >
              {/* Header */}
              <div className="flex items-center justify-between p-6 pb-4 border-b border-gray-100 dark:border-gray-800">
-               <h2 className="text-xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-                 Career Compass
+               <h2 className="font-sans text-xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                 Career Blueprint
                </h2>
                <button 
                  onClick={() => setAuthModalOpen(false)} 
@@ -100,13 +100,13 @@ const AuthModal: React.FC = () => {
                <div className="flex relative mb-6 border-b border-gray-200 dark:border-gray-800">
                   <button 
                     onClick={() => setTab('signin')}
-                    className={`pb-3 flex-1 text-center font-medium transition-colors ${tab === 'signin' ? 'text-primary' : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'}`}
+                    className={`pb-3 flex-1 text-center font-sans font-medium transition-colors ${tab === 'signin' ? 'text-primary' : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'}`}
                   >
                      Sign In
                   </button>
                   <button 
                     onClick={() => setTab('signup')}
-                    className={`pb-3 flex-1 text-center font-medium transition-colors ${tab === 'signup' ? 'text-primary' : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'}`}
+                    className={`pb-3 flex-1 text-center font-sans font-medium transition-colors ${tab === 'signup' ? 'text-primary' : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'}`}
                   >
                      Sign Up
                   </button>
@@ -183,7 +183,7 @@ const AuthModal: React.FC = () => {
                       required
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="w-full pl-10 pr-12 py-3 bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent transition-all outline-none text-dark dark:text-white" 
+                      className="w-full pl-10 pr-12 py-3 bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent transition-all outline-none text-dark dark:text-white font-sans text-sm" 
                     />
                     <button
                       type="button"

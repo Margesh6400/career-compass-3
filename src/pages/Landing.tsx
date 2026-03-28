@@ -56,13 +56,13 @@ const Counter = ({ end, suffix = "" }: { end: number, suffix?: string }) => {
     if (inView) {
       let startTime: number;
       const duration = 2000;
-      
+
       const animate = (time: number) => {
         if (!startTime) startTime = time;
         const progress = Math.min((time - startTime) / duration, 1);
         const easeProgress = 1 - Math.pow(1 - progress, 4); // easeOutQuart
         setCount(Math.floor(easeProgress * end));
-        
+
         if (progress < 1) {
           requestAnimationFrame(animate);
         }
@@ -94,7 +94,7 @@ const Landing: React.FC = () => {
           .select('*')
           .order('popularity', { ascending: false })
           .limit(4);
-        
+
         if (data && data.length > 0) {
           setCourses(data);
         }
@@ -120,7 +120,7 @@ const Landing: React.FC = () => {
           transition={{ duration: 0.8 }}
           className="max-w-4xl mx-auto space-y-8"
         >
-          <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight text-dark dark:text-white leading-tight">
+          <h1 className="font-display text-hero-mobile md:text-hero text-dark dark:text-white leading-tight">
             <span className="block mb-2">Your Personalized</span>
             <span className="block bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent pb-2">
               Learning Compass
@@ -145,7 +145,7 @@ const Landing: React.FC = () => {
             </div>
           </div>
 
-          <p className="text-lg md:text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+          <p className="text-body md:text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto font-sans">
             AI-powered learning paths tailored to your goals, pace, and schedule.
           </p>
 
@@ -191,7 +191,7 @@ const Landing: React.FC = () => {
       <section className="relative z-10 py-24 bg-white/50 dark:bg-gray-900/50 backdrop-blur-sm border-y border-gray-100 dark:border-gray-800">
         <div className="max-w-6xl mx-auto px-4">
           <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-5xl font-bold text-dark dark:text-white mb-4">How It Works</h2>
+            <h2 className="font-sans text-section-mobile md:text-section font-bold text-dark dark:text-white mb-4">How It Works</h2>
             <p className="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto text-lg">
               Three simple steps to supercharge your career.
             </p>
@@ -200,7 +200,7 @@ const Landing: React.FC = () => {
           <div className="relative flex flex-col md:flex-row justify-between items-center gap-8 md:gap-4">
             {/* Connecting line for desktop */}
             <div className="hidden md:block absolute top-[20%] left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-gray-200 dark:via-gray-700 to-transparent -z-10"></div>
-            
+
             {HOW_IT_WORKS_STEPS.map((step, idx) => {
               const ref = useRef(null);
               const inView = useInView(ref, { once: true, margin: "-100px" });
@@ -235,7 +235,7 @@ const Landing: React.FC = () => {
         <div className="max-w-6xl mx-auto px-4">
           <div className="flex flex-col md:flex-row justify-between items-end mb-12">
             <div>
-              <h2 className="text-3xl md:text-5xl font-bold text-dark dark:text-white mb-4">Featured Courses</h2>
+              <h2 className="font-sans text-section-mobile md:text-section font-bold text-dark dark:text-white mb-4">Featured Courses</h2>
               <p className="text-gray-600 dark:text-gray-400 text-lg">
                 Top rated programs by our community.
               </p>
@@ -288,7 +288,7 @@ const Landing: React.FC = () => {
       <section className="relative z-10 py-24 bg-white/50 dark:bg-gray-900/50 backdrop-blur-sm">
         <div className="max-w-6xl mx-auto px-4">
           <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-5xl font-bold text-dark dark:text-white mb-4">Why Career Compass?</h2>
+            <h2 className="font-sans text-section-mobile md:text-section font-bold text-dark dark:text-white mb-4">Why Career Blueprint?</h2>
             <p className="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto text-lg">
               Everything you need to succeed, all in one platform.
             </p>
@@ -332,21 +332,21 @@ const Landing: React.FC = () => {
       {/* --- SECTION 5: CTA BANNER --- */}
       <section className="relative z-10 py-32 overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-primary to-accent transform -skew-y-2 scale-110 z-0"></div>
-        
+
         {/* Floating Shapes */}
-        <motion.div 
-          animate={{ y: [0, -20, 0], rotate: [0, 10, 0] }} 
+        <motion.div
+          animate={{ y: [0, -20, 0], rotate: [0, 10, 0] }}
           transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
           className="absolute top-20 left-20 w-32 h-32 rounded-full border-4 border-white/20 z-0"
         />
-        <motion.div 
-          animate={{ y: [0, 30, 0], rotate: [0, -15, 0] }} 
+        <motion.div
+          animate={{ y: [0, 30, 0], rotate: [0, -15, 0] }}
           transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
           className="absolute bottom-20 right-20 w-48 h-48 rounded-3xl border-4 border-white/20 z-0"
         />
 
         <div className="relative z-10 max-w-4xl mx-auto px-4 text-center">
-          <h2 className="text-4xl md:text-6xl font-extrabold text-white mb-8">
+          <h2 className="font-display text-hero-mobile md:text-hero text-white mb-8">
             Ready to Start Your Journey?
           </h2>
           <Link to="/wizard">
@@ -363,16 +363,16 @@ const Landing: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-12 mb-16">
             <div>
               <div className="text-2xl font-black text-dark dark:text-white tracking-tighter flex items-center gap-2 mb-6">
-                 <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center pointer-events-none">
-                    <Sparkles className="text-white w-5 h-5" />
-                 </div>
-                 Career Compass
+                <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center pointer-events-none">
+                  <Sparkles className="text-white w-5 h-5" />
+                </div>
+                Career Blueprint
               </div>
               <p className="text-gray-500 dark:text-gray-400 max-w-sm">
                 AI-powered learning platform dynamically adapting schedules, roadmaps, and tutors to your exact career goals.
               </p>
             </div>
-            
+
             <div>
               <h4 className="font-bold text-dark dark:text-white mb-6 uppercase tracking-wider text-sm">Product</h4>
               <ul className="space-y-4 text-gray-500 dark:text-gray-400">
@@ -403,7 +403,7 @@ const Landing: React.FC = () => {
 
           <div className="pt-8 border-t border-gray-100 dark:border-gray-800 flex flex-col md:flex-row justify-between items-center gap-4">
             <p className="text-gray-400 text-sm">
-              &copy; {new Date().getFullYear()} Career Compass. All rights reserved.
+              &copy; {new Date().getFullYear()} Career Blueprint. All rights reserved.
             </p>
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 text-xs font-bold text-gray-500 dark:text-gray-400">
               <Sparkles size={14} className="text-accent" /> Built with AI

@@ -177,7 +177,7 @@ const RoleDetail: React.FC = () => {
       className="max-w-5xl mx-auto pb-20"
     >
       <Helmet>
-        <title>{`${role.name} Roadmap | Career Compass`}</title>
+        <title>{`${role.name} Roadmap | Career Blueprint`}</title>
         <meta name="description" content={role.description} />
       </Helmet>
       <button 
